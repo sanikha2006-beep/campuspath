@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CampusPath · Smart Campus Route Finder</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#172f2b;font:15px/1.4 "Segoe UI",Arial,sans-serif;background:white;--green:#006954;--orange:#c04d22;--light:#eff4f2;--gray:#536862;--line:#dfe7e3}
+button,select{font:inherit;color:inherit;cursor:pointer}button{background:white;border:1px solid var(--line);font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 14px;border-radius:10px;font-size:14px}
+button:hover,select:hover{background:#f4f9f6;color:var(--green)}button:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid #3169d2;outline-offset:2px}
+button svg,header svg,aside svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+header,.row,nav{display:flex;align-items:center}header{padding:0 30px;height:72px;gap:22px;border-bottom:1px solid var(--line);position:relative;z-index:2}
+#brand{font-size:24px;font-weight:750;letter-spacing:-1.1px;gap:11px}
+#brand svg{color:white;background:var(--green);border-radius:12px;padding:6px;width:38px;height:38px;stroke-width:2}
+#campus{border-left:1px solid var(--line);padding-left:22px;color:var(--gray);gap:8px;font-size:14px}
+#guide{margin-left:auto;border:0;color:#37534c}
+main{display:grid;grid-template-columns:clamp(345px,29vw,410px) 1fr;min-height:calc(100dvh - 72px)}
+aside{padding:28px 27px 22px;display:flex;flex-direction:column;border-right:1px solid #d3e0d7;z-index:1;box-shadow:4px 0 14px #18392b08}
+h1,h2,p{margin:0}h1{font-size:26px;letter-spacing:-1px;line-height:1.2}h2{font-size:21px;letter-spacing:-.45px}#heading{justify-content:space-between;margin-bottom:22px}
+#reset{padding:0 3px;border:0;color:var(--green);font-size:13px;min-height:30px}
+.inputs{display:grid;gap:10px;position:relative}
+.inputs label{border:1px solid #d3dfd9;position:relative;border-radius:13px;display:block;overflow:hidden}
+.pin{display:grid;place-items:center;border-radius:50%;color:white;width:24px;height:24px;background:var(--green);font-size:12px;font-weight:bold;flex:none}
+.b{background:var(--orange)}.inputs .pin{position:absolute;left:15px;top:19px;pointer-events:none}
+small{color:var(--gray);font-size:13px}
+.inputs small{position:absolute;left:51px;top:9px;font-weight:500;font-size:12px;pointer-events:none}
+.inputs select{appearance:none;width:100%;background:transparent;border:0;font-size:16px;font-weight:600;padding:25px 50px 11px 51px;line-height:24px;border-radius:12px}
+.inputs select:focus-visible{outline-offset:-3px}
+.inputs label>svg{position:absolute;right:48px;top:21px;pointer-events:none;color:var(--gray);width:16px}
+#swap{position:absolute;right:9px;top:50%;transform:translateY(-50%);border-radius:100%;min-height:36px;width:36px;padding:0;box-shadow:0 2px 6px #182d2814;color:var(--green)}
+nav{margin:17px 0 24px;background:#eef2f0;padding:4px;border-radius:12px}
+nav button{border:0;background:none;flex:1;color:var(--gray);border-radius:9px;padding:0 6px}
+nav button[aria-pressed=true]{box-shadow:0 1px 5px #152e2529;background:white;color:var(--green)}
+#stats{border-top:1px solid var(--line);padding:21px 0 8px}
+.total{gap:10px;font-weight:600;letter-spacing:-.3px}.total strong{font-size:26px;letter-spacing:-.9px}.total svg{color:var(--green)}
+.tag{margin-left:auto;border-radius:6px;background:#fff1da;font-weight:600;color:#945114;font-size:12px;letter-spacing:0;padding:5px 8px;white-space:nowrap}
+.good{background:#e3f4eb;color:#10674f}#stats p,dialog p{color:var(--gray);font-size:14px;margin:6px 0}
+#steps{list-style:none;margin:10px 0 22px;padding:0}
+#steps li{display:flex;align-items:center;gap:13px;position:relative;font-size:15px;font-weight:600}
+#steps .leg{margin:0 0 0 11px;font-size:13px;font-weight:400;color:var(--gray);padding:7px 0 7px 24px;border-left:2px dotted #9ab5ad}
+#steps .dot{width:12px;height:12px;margin:0 6px;border:3px solid var(--green);border-radius:50%}
+.leg span{color:#944513;font-weight:500;display:flex;gap:5px;align-items:center}.leg svg{width:16px;height:16px}
+#actions{padding-top:16px;border-top:1px solid var(--line);display:flex;gap:8px;margin-top:auto}
+#actions button{flex:auto;font-size:13px;padding:0 9px;color:var(--green)}
+#scene{min-width:0;min-height:610px;position:relative;background:#e4efda;overflow:hidden}
+#map{position:absolute;inset:0;width:100%;height:100%;overflow:visible;font-family:"Segoe UI",Arial,sans-serif}
+#map text{user-select:none}#map .place{cursor:pointer}#map .place:hover text{fill:#006954;text-decoration:underline}
+.floating{position:absolute;background:white;border:1px solid #d8e2d9;box-shadow:0 3px 12px #16362614,0 1px 2px #1636260d}
+#closures{top:22px;left:22px;min-height:43px}
+#north{position:absolute;right:24px;top:20px;width:31px;text-align:center;font-size:13px;font-weight:800}
+#north svg{display:block;width:100%}
+.legend{bottom:22px;left:50%;transform:translateX(-50%);border-radius:12px;display:flex;align-items:center;gap:22px;padding:12px 19px;font-size:13px;font-weight:500;white-space:nowrap}
+.legend span{display:flex;gap:7px;align-items:center}
+.legend i{width:23px;height:5px;background:var(--green);border-radius:6px}
+.legend i.walk{background:#fff;height:7px;border:1px solid #9dac9d}
+.legend i.steps{height:0;border-top:3px dashed #c47f32;border-radius:0;background:none}
+.legend i.closed{height:0;border-top:3px dashed #ba3f35;background:none;border-radius:0}
+dialog{border:0;color:inherit;border-radius:18px;max-height:85dvh;padding:0;width:min(525px,94vw);box-shadow:0 14px 60px #06292040}
+dialog::backdrop{background:#0a272355}dialog>div{padding:0 22px 22px}dialog .bar{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;padding:17px 0 10px;background:white;z-index:3;gap:10px}
+#close{font-size:24px;min-height:34px;width:34px;padding:0}dialog p{line-height:1.6;margin:6px 0 15px}#clear{color:var(--green);margin-left:auto;min-height:32px;padding:0 8px;font-size:13px}
+[hidden]{display:none!important}.item{width:100%;border:0;border-radius:0;border-bottom:1px solid var(--line);justify-content:space-between;text-align:left;padding:12px 0;font-weight:500}
+.item small{display:block;margin-top:2px}.item b{color:var(--green);font-size:13px}.item[aria-pressed=true] b{color:#b43d32}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;border-bottom:1px solid var(--line);padding:9px 5px}
+tr.active{background:#e6f4eb}#failure{padding:18px;color:#993f2a}
+@media(max-height:820px) and (min-width:851px){
+header{height:60px}main{min-height:calc(100dvh - 60px)}aside{padding:18px 23px 15px}#heading{margin-bottom:14px}
+nav{margin:12px 0 16px}#stats{padding:14px 0 3px}#steps{margin:8px 0 16px}#steps .leg{padding-top:4px;padding-bottom:4px}
+}
+@media(max-width:850px){
+header{height:59px;padding:0 14px;gap:8px}#brand{font-size:20px;gap:7px}#brand svg{width:32px;height:32px}#guide{padding:0 4px;font-size:13px}
+#campus{display:none}main{display:flex;flex-direction:column}aside{display:contents}
+#choices{order:0;padding:16px}#scene{order:1;min-height:0;aspect-ratio:1.18}#details{order:2;padding:14px 18px 0}#actions{order:3;margin:0 16px 15px}
+#heading{margin-bottom:12px}h1{font-size:21px}nav{margin:12px 0 0}.legend{bottom:6px;gap:11px;padding:6px 9px;font-size:11px}.legend span{gap:4px}.legend i{width:15px}
+#north{top:6px;right:9px;width:20px;font-size:11px}#closures{top:7px;left:8px;font-size:12px;min-height:30px;padding:0 9px;border-radius:7px}#closures svg{width:15px}
+#stats{border:0;padding:2px 0 4px}#steps .leg{padding-top:4px;padding-bottom:4px}
+}
+@media(max-width:530px){
+#map .place text{font-size:24px;letter-spacing:-.7px}#map .pinletter{font-size:22px}
+#scene{aspect-ratio:1.05}#map .place:nth-child(6) text{letter-spacing:-1.1px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="stairs" viewBox="0 0 24 24"><path d="M2 19h6v-5h5V9h5V4h4"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="line" viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H16a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h7.5"/></symbol>
+</defs></svg>
+<header>
+<div id="brand" class="row"><svg viewBox="0 0 24 24"><use href="#line"/></svg>CampusPath</div>
+<div id="campus" class="row"><svg viewBox="0 0 24 24"><path d="m2 8 10-5 10 5-10 5zM6 10v7q6 5 12 0v-7m4-2v8"/></svg>Willow Campus &nbsp;·&nbsp; Sample map</div>
+<button id="guide"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3c-1 .3-1 1-1 2m0 3h.01"/></svg>How it works</button>
+</header>
+<div id="failure">Opening the C route engine… If this message stays, download this HTML file and open it in Chrome, Edge or Firefox.</div>
+<main hidden>
+<aside>
+<div id="choices">
+<div id="heading" class="row"><h1>Plan a route</h1><button id="reset">Reset</button></div>
+<div class="inputs">
+<label><span class="pin">A</span><small>From</small><select id="start" aria-label="From"></select><svg viewBox="0 0 24 24"><use href="#arrow"/></svg></label>
+<label><span class="pin b">B</span><small>To</small><select id="end" aria-label="To"></select><svg viewBox="0 0 24 24"><use href="#arrow"/></svg></label>
+<button id="swap" title="Swap locations" aria-label="Swap locations"><svg viewBox="0 0 24 24"><path d="M7 20V4l-4 4m4-4 4 4m6-4v16l-4-4m4 4 4-4"/></svg></button>
+</div>
+<nav aria-label="Route mode">
+<button id="shortest" aria-pressed="true"><svg viewBox="0 0 24 24"><use href="#line"/></svg>Shortest</button>
+<button id="free" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="10" cy="4" r="2"/><path d="m10 6 1 7h6l3 6 2-1m-11-8h5m-9 1a5.6 5.6 0 1 0 7 5"/></svg>Step-free</button>
+</nav>
+</div>
+<div id="details" aria-live="polite"><div id="stats"></div><ol id="steps"></ol></div>
+<div id="actions">
+<button id="near"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>Nearby</button>
+<button id="trace"><svg viewBox="0 0 24 24"><path d="M3 6h4m-4 6h4m-4 6h4m4-12h10m-10 6h10m-10 6h10"/></svg>Dijkstra trace</button>
+</div>
+</aside>
+<section id="scene" aria-label="Interactive campus map">
+<svg id="map" viewBox="0 0 940 725" xmlns="http://www.w3.org/2000/svg">
+<title>Willow Campus. Choose a labelled location to change your destination.</title>
+<defs>
+<g id="tree"><ellipse cx="4" cy="5" rx="11" ry="10" fill="#375e3b" opacity=".12"/><circle r="10" fill="#7ab081"/><circle cx="-2" cy="-3" r="8.1" fill="currentColor"/><ellipse cx="-4" cy="-5" rx="4.3" ry="3.4" fill="white" opacity=".17"/></g>
+<g id="pine"><ellipse cx="3" cy="4" rx="8" ry="7" fill="#345" opacity=".12"/><path d="M0-14 10 7H-10Z" fill="#619a76"/><path d="M0-14V7H-10Z" fill="#81b687"/></g>
+</defs>
+<g id="land"></g><g id="roads"></g><g id="buildings"></g><g id="active"></g><g id="markers"></g>
+</svg>
+<button id="closures" class="floating"><svg viewBox="0 0 24 24"><path d="M3 7h18v8H3zM6 15v5m12-5v5M4 14l5-7m1 8 6-8m0 8 5-7"/></svg><span>Walkway closures</span></button>
+<div id="north" aria-hidden="true">N<svg viewBox="0 0 32 36"><path d="M16 3 29 32 16 25 3 32Z" fill="#fff" stroke="#254d43" stroke-width="1.4"/><path d="M16 3v22L3 32Z" fill="#254d43"/></svg></div>
+<div class="legend floating"><span><i></i>Route</span><span><i class="walk"></i>Walkway</span><span><i class="steps"></i>Stairs</span><span><i class="closed"></i>Closed</span></div>
+</section>
+</main>
+<dialog aria-labelledby="dialogTitle"><div><div class="bar"><h2 id="dialogTitle"></h2><button id="clear" hidden>Reopen all</button><button id="close" aria-label="Close dialog">×</button></div><div id="body"></div></div></dialog>
+<script>
+// C owns the graph, closures, routing, time estimates and order of results.
+// JavaScript connects the browser controls and draws the SVG illustration.
+const $=id=>document.getElementById(id);
+const bytes=Uint8Array.from(atob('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'),ch=>ch.charCodeAt(0));
+const C=new WebAssembly.Instance(new WebAssembly.Module(bytes)).exports;
+const mem=new Uint8Array(C.memory.buffer), utf=new TextDecoder();
+const list=(n,f)=>Array.from({length:n},(_,i)=>f(i));
+const places=list(C.place_count(),i=>{
+    let ptr=C.label(i);
+    return {x:C.map_x(i),y:C.map_y(i),name:utf.decode(mem.subarray(ptr,mem.indexOf(0,ptr)))};
+});
+const edges=list(C.walk_count(),i=>({a:C.path_a(i),b:C.path_b(i),m:C.weight(i),steps:C.has_steps(i)}));
+const nameOf=i=>places[i].name;
+const escapeText=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const label=i=>escapeText(nameOf(i));
+const from=$('start'),to=$('end'),modal=document.querySelector('dialog');
+for(let i=0;i<places.length;i++){
+    from.add(new Option(nameOf(i),i));
+    to.add(new Option(nameOf(i),i));
+}
+let mode=0;
+const green='#006954',orange='#c04d22';
+function line(e,color,width,dash=''){
+    const p=places[e.a],q=places[e.b];
+    return `<path d="M${p.x} ${p.y} L${q.x} ${q.y}" stroke="${color}" stroke-linecap="round" stroke-width="${width}" stroke-dasharray="${dash||'none'}"/>`;
+}
+function group(x,y,body,transform=''){
+    return `<g transform="translate(${x} ${y}) ${transform}">${body}</g>`;
+}
+function box(x,y,w,h,fill,r=2){
+    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" rx="${r}"/>`;
+}
+function circle(x,y,r,fill){
+    return `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>`;
+}
+function roof(x,y,w,h,color='#eed5ad'){
+    return group(x,y,box(4,8,w,h,'#516d5a26',4)+box(0,5,w,h,'#baa98e',3)+
+        box(0,0,w,h,'#fff6e7',3)+box(2,2,w-4,h-4,color)+
+        box(3,h*.52,w-6,h*.43,'#5643371d')+
+        box(4,h*.5,w-8,1.7,'#ffffff9e')+
+        list(Math.floor((w-5)/10),i=>box(5+i*10,h,5,3,'#837e70',.5)).join(''));
+}
+function block(x,y,color){
+    return group(x,y,roof(-45,-21,90,32,color)+roof(-49,-24,21,49,color)+
+        roof(28,-24,21,49,color)+roof(-12,1,24,16,color));
+}
+function landscape(){
+    let land=`<rect x="-1500" y="-1500" width="4000" height="4000" fill="#e6efdc"/>
+    <g fill="#d6e8c9">
+    <path d="M-45 200Q-5 172 87 196L91 374 26 461-61 427Z"/>
+    <path d="M173 205L299 209Q326 209 326 230L323 313Q322 340 290 340L184 340Z"/>
+    <path d="M150 404L275 403Q290 403 270 424L165 525Q147 546 147 517Z"/>
+    <path d="M392 397L531 383Q546 383 546 402L549 546Q549 560 524 562L396 551Q374 551 377 530Z"/>
+    <path d="M626 190L718 182Q735 184 721 199L630 276Q607 297 610 267L613 203Z"/>
+    <path d="M-40 624L196 619Q251 617 281 666L283 765H-56Z"/>
+    <path d="M850 157L1030 131V594L860 520Q841 514 839 478Z"/>
+    <path d="M602 402Q602 385 621 386L759 403L755 538L618 551Q597 553 599 533Z"/>
+    <path d="M16-50H760L696 61 474 52 421 107Q396 131 370 121L261 32 5 32Z"/>
+    </g>
+    <g stroke="#fbf9ee" fill="none" stroke-width="9">
+    <path d="M-200 479Q47 448 94 479T139 597L143 896M-80 372L143 365M-45 151L116 155M819 139L1070 125M803 369L1205 381M811 562L1140 558"/>
+    <path d="M340 575L318 860M574 592L594 870M115 151L105 -220M584 158L576 -130M815 139L798 -60"/>
+    </g>
+    <path d="M668 415c35-17 84 12 70 38s-41 15-44 41-50 38-64 6 11-69 38-85Z" fill="#acdadd" stroke="#cce5d6" stroke-width="9"/>
+    <path d="M683 432q24-7 37 11m-75 45q2 13 11 14" fill="none" stroke="#d3f0ed" stroke-linecap="round" stroke-width="4"/>`;
+    let seed=2026;
+    function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+    for(let i=0;i<2200;i++){
+        let x=rand()*2040-540,y=rand()*1350-340;
+        if(x>=-5&&x<945&&y>0&&y<730)continue;
+        land+=group(x,y,'<use href="#tree" color="#acd29a"/>',`scale(${rand()*.9+.6})`);
+    }
+    const groves=[[22,235],[37,303],[50,410],[206,218],[267,265],[189,318],[264,90],[420,113],[465,56],[676,85],[916,220],[879,315],[891,444],[877,531],[704,640],[560,672],[326,654],[404,457],[474,412],[406,515],[184,441],[87,496],[37,629],[201,681],[640,216],[718,502],[635,430],[40,97],[489,330],[749,33],[504,217],[275,538],[656,295]];
+    for(const [cx,cy] of groves){
+        for(let j=0;j<12;j++){
+            const x=cx+rand()*66-33,y=cy+rand()*63-32;
+            land+=group(x,y,`<use href="#${rand()<.16?'pine':'tree'}" color="${['#aed18f','#a1c984','#93c695','#bcda9d'][j%4]}"/>`,`scale(${.62+rand()*.75})`);
+        }
+    }
+    for(let i=0;i<480;i++){
+        let x=rand()*940,y=rand()*725;
+        if(x>610&&x<755&&y>398&&y<533)continue;
+        land+=box(x,y,4,2,'#7faa6854',1);
+    }
+    $('land').innerHTML=land;
+    const court=`<rect x="-64" y="-41" width="128" height="82" rx="41" fill="#d59471" stroke="#f8f7e7" stroke-width="3"/>
+    <rect x="-58" y="-35" width="116" height="70" rx="35" fill="none" stroke="#fdd9b9" stroke-width="1.5"/>
+    <rect x="-52" y="-29" width="104" height="58" rx="29" fill="#96c78b" stroke="#fff3d5" stroke-width="2"/>
+    <g stroke="#f3ffe6" fill="none" stroke-width="1.4"><rect x="-37" y="-20" width="74" height="40"/><path d="M0-20v40M-37-10h11v20h-11M37-10h-11v20h11"/><circle r="9"/></g>`;
+    const rose=box(-45,-31,90,62,'#f5eedb',13)+list(4,i=>group(i%2?21:-21,i>1?14:-14,
+        box(-18,-11,36,22,'#7eb17c',7)+list(6,k=>circle((k%3)*10-10,k<3?-4:4,3.7,k%2?'#ed9d92':'#f5c295')).join(''))).join('');
+    const plaza=circle(0,0,32,'#d8ceb2')+circle(0,0,29,'#f7edd4')+circle(0,0,19,'#9bcad0')+
+        circle(0,0,12,'#b9e3e4')+circle(0,0,5,'white')+list(4,i=>group(0,0,box(-9,-39,18,5,'#b7966b'),`rotate(${45+90*i})`)).join('');
+    const gate=box(-22,-12,44,22,'#fff6df')+roof(-30,-13,15,29,'#dc976f')+roof(15,-13,15,29,'#dc976f')+box(-15,-4,30,7,'#a87051');
+    const clinic=roof(-43,-22,86,44,'#c5ced6')+box(-13,-13,26,26,'white',6)+box(-9,-3,18,6,'#d56650')+box(-3,-9,6,18,'#d56650');
+    $('buildings').innerHTML=group(64,556,gate,'rotate(-5)')+block(280,515,'#d49a76')+
+      group(504,516,roof(-42,-28,84,56,'#96abb0')+roof(-24,17,48,18,'#e5c194'))+
+      group(750,487,clinic)+group(111,283,court)+group(298,310,plaza)+group(518,289,rose)+
+      group(737,301,roof(-46,-31,90,22,'#a2b9c2')+roof(-46,4,90,22,'#a2b9c2')+roof(-14,-15,28,28,'#c7d4d1'))+
+      group(115,90,roof(-49,-24,98,19,'#d69069')+roof(-49,6,98,19,'#d69069'))+
+      group(349,107,roof(-40,-22,80,40,'#ecbc7e')+list(10,i=>box(-40+i*8,10,8,13,i%2?'#faf6df':'#cf7652',.4)).join(''))+
+      block(583,93,'#92adbc')+block(812,74,'#d49170');
+}
+function draw(s,t,route){
+    let roads='',active='',markers='';
+    for(const edge of edges) roads+=line(edge,'#d6dccb',20);
+    for(const edge of edges) roads+=line(edge,'#fffdf5',16);
+    for(const [i,edge] of edges.entries()){
+        if(C.blocked(i))roads+=line(edge,'#bc4239',5,'6 9');
+        else if(edge.steps)roads+=line(edge,'#c68233',4,'6 9');
+    }
+    for(let j=1;j<route.length;j++){
+        const edge=edges[C.leg(j)],p=places[route[j-1]],q=places[route[j]];
+        active+=line(edge,green,10);
+        const a=Math.atan2(q.y-p.y,q.x-p.x)*180/Math.PI;
+        active+=group((p.x+q.x)/2,(p.y+q.y)/2,
+            '<path d="m-3 -4 5 4-5 4" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>',`rotate(${a})`);
+    }
+    edges.forEach((edge,i)=>{
+        const p=places[edge.a],q=places[edge.b];
+        let icon='';
+        if(C.blocked(i))icon=circle(0,0,11,'#b53830')+box(-7,-2,14,4,'white');
+        else if(edge.steps)icon=circle(0,0,12,'#fff3d8')+'<circle r="11" fill="none" stroke="#bc7b2f" stroke-width="2"/><path d="M-7 5h5v-5h5v-5h4" stroke="#8c541c" stroke-width="2.5" fill="none"/>';
+        if(icon)active+=group(p.x*.37+q.x*.63,p.y*.37+q.y*.63,icon);
+    });
+    places.forEach((p,i)=>{
+        const endpoint=i===s||i===t, onPath=route.includes(i);
+        let ink=endpoint?(i===s?green:orange):onPath?green:'#2d483d';
+        const dot=endpoint?circle(0,0,20,'white')+circle(0,0,17,ink)+
+            `<text class="pinletter" y="6" font-size="17" fill="white">${i===s?'A':'B'}</text>`:
+            circle(0,0,onPath?11:8,onPath?green:'#60796d')+circle(0,0,onPath?6:5,'#fff');
+        const title=`<text y="${endpoint?43:32}" fill="${ink}" stroke="#f8fbf2" stroke-width="6" paint-order="stroke" stroke-linejoin="round">${label(i)}</text>`;
+        markers+=`<g class="place" role="button" tabindex="0" aria-label="Set destination to ${label(i)}" data-i="${i}" transform="translate(${p.x} ${p.y})" font-size="17" font-weight="700" text-anchor="middle"><title>Set destination to ${label(i)}</title>${circle(0,0,22,'transparent')}${dot}${title}</g>`;
+    });
+    $('roads').innerHTML=roads;
+    $('active').innerHTML=active;
+    $('markers').innerHTML=markers;
+}
+
+function render(){
+    const s=+from.value,t=+to.value;
+    const metres=C.plan(s,t,mode);
+    const route=list(C.route_size(),i=>C.stop_at(i));
+    const hasStairs=route.some((v,j)=>j>0&&edges[C.leg(j)].steps);
+    const count=edges.filter((e,i)=>C.blocked(i)).length;
+    $('closures').querySelector('span').textContent='Walkway closures'+(count?' ('+count+')':'');
+    $('shortest').setAttribute('aria-pressed',!mode);
+    $('free').setAttribute('aria-pressed',!!mode);
+    draw(s,t,route);
+    $('steps').innerHTML='';
+    if(metres<0){
+        $('stats').innerHTML='<h2>No route available</h2><p>Check closed walkways or change the route mode.</p>';
+        return;
+    }
+    const badge=hasStairs?'<span class="tag">Uses stairs</span>':'<span class="tag good">Step-free</span>';
+    $('stats').innerHTML=`<div class="row total"><strong>${metres} m</strong><svg viewBox="0 0 24 24"><use href="#clock"/></svg>${C.minutes(metres)} min ${badge}</div>`;
+    if(s===t){
+        $('stats').innerHTML+='<p>You are already at your destination.</p>';
+        return;
+    }
+    $('steps').innerHTML=route.map((v,i)=>{
+        let marker=i===0?'<span class="pin">A</span>':v===t?'<span class="pin b">B</span>':'<span class="dot"></span>';
+        let leg='';
+        if(i){
+            const e=edges[C.leg(i)];
+            leg=`<li class="leg">${e.m} m ${e.steps?'<span><svg viewBox="0 0 24 24"><use href="#stairs"/></svg>Stairs</span>':''}</li>`;
+        }
+        return leg+`<li>${marker} ${label(v)}</li>`;
+    }).join('');
+}
+function reset(){
+    from.value=0; to.value=places.length-1; mode=0; C.reopen_all();render();
+}
+function dialog(title,body,closures=false){
+    $('dialogTitle').textContent=title;
+    $('body').innerHTML=body;
+    $('clear').hidden=!closures;
+    modal.showModal();modal.scrollTop=0;
+}
+function setTarget(i){to.value=i;render()}
+from.onchange=to.onchange=render;
+$('reset').onclick=reset;
+$('swap').onclick=()=>{const s=from.value;from.value=to.value;to.value=s;render()};
+$('shortest').onclick=()=>{mode=0;render()};
+$('free').onclick=()=>{mode=1;render()};
+$('markers').onclick=e=>{let el=e.target.closest('.place');if(el)setTarget(el.dataset.i)};
+$('markers').onkeydown=e=>{
+    if(e.key==='Enter'||e.key===' '){
+        e.preventDefault();const i=e.target.dataset.i;setTarget(i);
+        $('markers').children[i].focus();
+    }
+};
+$('close').onclick=()=>modal.close();
+$('guide').onclick=()=>dialog('How CampusPath works',
+    '<p>Pick two locations or select a map label to change the destination. The route updates automatically.</p>'+
+    '<p><b>Try a detour.</b> Reset the map, choose Step-free, then open Walkway closures and close Library ↔ MCA Block. Watch the route switch to Science Labs.</p>'+
+    '<p><b>Under the hood.</b> Dijkstra’s algorithm runs in C compiled to WebAssembly. It minimises metres, excluding closed links in both directions and stairways in Step-free mode. Walking time assumes 75 m per minute, rounded up.</p>'+
+    '<p>Willow Campus and its distances are fictional. Step-free means no marked stairs. Slopes and other accessibility features are not modelled. Changes last until reset or reload.</p>');
+$('trace').onclick=()=>{
+    let rows=list(C.trace_size(),i=>{
+        const v=C.trace_at(i),prev=C.previous(v);
+        return `<tr class="${v===+to.value?'active':''}"><td>${i+1}</td><td>${label(v)}</td><td>${C.distance_to(v)} m</td><td>${prev<0?'—':label(prev)}</td></tr>`;
+    }).join('');
+    dialog('Dijkstra trace',`<p>Each row shows when a distance from <b>${label(+from.value)}</b> becomes final. Follow the predecessor column backwards from the destination to reconstruct the route.</p><table><thead><tr><th>#</th><th>Location</th><th>Distance</th><th>Predecessor</th></tr></thead><tbody>${rows}</tbody></table>`);
+};
+$('near').onclick=()=>{
+    let rows=list(C.rank_size(),i=>{
+        const v=C.rank_at(i);
+        return `<button class="item" data-dest="${v}">${label(v)} <b>${C.distance_to(v)} m</b></button>`;
+    }).join('');
+    dialog('Nearby destinations',`<p>Walking distance from ${label(+from.value)} in ${mode?'step-free':'shortest'} mode. Select a destination to see the route.</p>`+(rows||'No other location is reachable.'));
+};
+function status(i){return C.blocked(i)?'Closed':'Open'}
+function updateToggle(button,i){
+    button.setAttribute('aria-pressed',!!C.blocked(i));
+    button.querySelector('b').textContent=status(i);
+}
+$('closures').onclick=()=>{
+    let rows=edges.map((e,i)=>`<button class="item" data-edge="${i}" aria-pressed="${!!C.blocked(i)}"><span>${label(e.a)} ↔ ${label(e.b)}<small>${e.m} m${e.steps?' · Stairs':''}</small></span><b>${status(i)}</b></button>`).join('');
+    dialog('Walkway closures','<p>Select a walkway to close or reopen it in both directions. The route updates immediately.</p>'+rows,true);
+};
+$('clear').onclick=()=>{
+    C.reopen_all();render();
+    document.querySelectorAll('[data-edge]').forEach(el=>updateToggle(el,+el.dataset.edge));
+};
+$('body').onclick=event=>{
+    let el=event.target.closest('button');
+    if(!el)return;
+    if(el.hasAttribute('data-dest')){setTarget(el.dataset.dest);modal.close()}
+    else if(el.hasAttribute('data-edge')){
+        const i=+el.dataset.edge;
+        C.set_closed(i,!C.blocked(i));updateToggle(el,i);render();
+    }
+};
+landscape();reset();$('failure').hidden=true;document.querySelector('main').hidden=false;
+</script>
+</body>
+</html>
